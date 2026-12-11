@@ -5,5 +5,10 @@ public enum EnumState
     IDLE,
     WALK,
     ATTACK,
+    TAKEOFF,
+    JUMP,
+    JUMPKICK,
+    LAND,
+    
     DESTROY,
 }

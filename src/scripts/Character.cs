@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using FIrstofFurny.scripts;
 using Godot;
 
@@ -12,8 +13,25 @@ public partial class Character : CharacterBody2D
 
     [Export]
     public float Speed { get; set; }
+    
+    [Export]
+    public float JumpIntensity { get; set; }
 
+    private float _height = 0;
+    private float _heightSpeed = 0;
     private EnumState _state = EnumState.IDLE;
+
+    private const float GRAVITY = 600;
+    private readonly Dictionary<EnumState, string> _animMap = new()
+    {
+        [EnumState.ATTACK]   = "punch",
+        [EnumState.WALK]   = "walk",
+        [EnumState.IDLE]    = "idle",
+        [EnumState.JUMP]    = "jump",
+        [EnumState.JUMPKICK] = "jumpkick",
+        [EnumState.TAKEOFF] =  "takeoff",
+        [EnumState.LAND]    = "land",
+    };
 
     private AnimationPlayer _animationPlayer;
     private Sprite2D _characterSprite;
@@ -33,7 +51,9 @@ public partial class Character : CharacterBody2D
     {
         HandleInput();
         HandleMoviment();
+        HandleAirTIme(delta);
         HandleAnimations();
+        _characterSprite.Position = Vector2.Up * _height;
         FlipSprites();
     }
 
@@ -52,10 +72,6 @@ public partial class Character : CharacterBody2D
             else
                 _state = EnumState.WALK;
         }
-        else
-        {
-            Velocity = Vector2.Zero;
-        }
     }
 
     // Captura os inputs do jogador.
@@ -70,7 +86,13 @@ public partial class Character : CharacterBody2D
 
         if (Input.IsActionJustPressed("attack") && _canAttack())
             _state = EnumState.ATTACK;
+        
+        if(_canJump() && Input.IsActionJustPressed("jump"))
+            _state = EnumState.TAKEOFF;
 
+        if(_canJumpKick() && Input.IsActionJustPressed("attack"))
+            _state = EnumState.JUMPKICK;
+        
         if (_canMove())
             Velocity = direction * Speed;
     }
@@ -78,22 +100,25 @@ public partial class Character : CharacterBody2D
     // Controla as animações.
     public void HandleAnimations()
     {
-        switch (_state)
-        {
-            case EnumState.IDLE:
-                _animationPlayer.Play("idle");
-                break;
-
-            case EnumState.WALK:
-                _animationPlayer.Play("walk");
-                break;
-
-            case EnumState.ATTACK:
-                _animationPlayer.Play("punch");
-                break;
-        }
+        if(_animationPlayer.HasAnimation(_animMap[_state]))
+            _animationPlayer.Play(_animMap[_state]);
     }
 
+    public void HandleAirTIme(double delta)
+    {
+        if (_state == EnumState.JUMP || _state == EnumState.JUMPKICK) 
+        {
+            _height += _heightSpeed * (float)delta;
+            if (_height < 0)
+            {
+                _height = 0;
+                _state = EnumState.LAND;
+            }
+            else 
+                _heightSpeed-= GRAVITY*(float)delta;
+        }
+    }
+    
     // Atualiza a direção do personagem.
     public void FlipSprites()
     {
@@ -124,13 +149,26 @@ public partial class Character : CharacterBody2D
     private bool _canAttack() =>
         _state == EnumState.IDLE ||
         _state == EnumState.WALK;
+   
+    private bool _canJump() =>
+        _state == EnumState.IDLE ||
+        _state == EnumState.WALK;
 
+    private bool _canJumpKick() => _state == EnumState.JUMP;
+    
     // Retorna para IDLE após terminar uma ação.
-    public void OnCompletedAction()
+    public void OnCompletedAction()=>  _state = EnumState.IDLE;
+
+    public void OnTakeOffActionCompleted()
     {
-        _state = EnumState.IDLE;
+        _heightSpeed = JumpIntensity;
+        
+        _state = EnumState.JUMP;
+        
     }
 
+    public void OnLandActionCompleted() =>  _state = EnumState.IDLE;
+    
     // Emite o dano e a direção do ataque.
     public void OnDamageEmitterAreaEntered(DamageReceiver damageEmitter)
     {
@@ -139,7 +177,5 @@ public partial class Character : CharacterBody2D
             Damage,
             _facingDirection
         );
-
-        GD.Print($"Direção do ataque: {_facingDirection}");
     }
 }
