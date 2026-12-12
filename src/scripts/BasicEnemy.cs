@@ -7,9 +7,11 @@ public partial class BasicEnemy : Character
     
     public override void HandleInput()
     {
-        if (Player == null) return;
-        var direction =  (Player.Position - Position).Normalized();
-        Velocity = direction * Speed;
+        if (Player != null && CanMove())
+        {
+            var direction =  (Player.Position - Position).Normalized();
+            Velocity = direction * Speed;
+        };
 
     }
 }
