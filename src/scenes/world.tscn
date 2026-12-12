@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bo0da5bjqegbk" path="res://src/scenes/Stage/stage.tscn" id="1_w561s"]
 [ext_resource type="PackedScene" uid="uid://cevco1ysmp08e" path="res://src/scenes/Characters/player.tscn" id="2_p8qt8"]
 [ext_resource type="PackedScene" uid="uid://cpht25rwnj2lq" path="res://src/scenes/Props/barrel.tscn" id="4_dq5wt"]
+[ext_resource type="PackedScene" uid="uid://bnuvdehntbm4n" path="res://src/scenes/Characters/basic_enemy.tscn" id="5_1l6e7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gyvws"]
 size = Vector2(6, 64)
@@ -40,3 +41,11 @@ position = Vector2(21, 41)
 
 [node name="Barriel" parent="ActorsContainer" unique_id=1180475248 instance=ExtResource("4_dq5wt")]
 position = Vector2(76, 45)
+
+[node name="BasicEnemy" parent="ActorsContainer" unique_id=579013321 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
+position = Vector2(72, 61)
+Player = NodePath("../Player")
+
+[node name="BasicEnemy2" parent="ActorsContainer" unique_id=1578454649 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
+position = Vector2(16, 61)
+Player = NodePath("../Player")
