@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cytlytbi85hu4" path="res://src/scenes/Characters/character.tscn" id="1_ai21x"]
 [ext_resource type="Texture2D" uid="uid://81yp3shn5p2h" path="res://src/assets/art/characters/player.png" id="2_wryrm"]
+[ext_resource type="Script" uid="uid://4tt8w6g80440" path="res://src/scripts/Player.cs" id="2_y7cno"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wryrm"]
 radius = 1.9999999
@@ -248,10 +249,11 @@ size = Vector2(10, 6)
 [node name="Player" unique_id=2090944644 instance=ExtResource("1_ai21x")]
 collision_layer = 2
 collision_mask = 9
+script = ExtResource("2_y7cno")
 Health = 30
 Damage = 4
 Speed = 35.0
-JumpIntensity = 150.0
+JumpIntensity = 120.0
 
 [node name="CharacterSprite" parent="." index="1" unique_id=281210304]
 texture = ExtResource("2_wryrm")

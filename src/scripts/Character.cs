@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FIrstofFurny.scripts;
 using Godot;
 
+[GlobalClass]
 public partial class Character : CharacterBody2D
 {
     [Export]
@@ -20,6 +21,12 @@ public partial class Character : CharacterBody2D
     private float _height = 0;
     private float _heightSpeed = 0;
     private EnumState _state = EnumState.IDLE;
+
+    protected EnumState State
+    {
+        get => _state; 
+        set => _state = value;
+    }
 
     private const float GRAVITY = 600;
     private readonly Dictionary<EnumState, string> _animMap = new()
@@ -65,54 +72,36 @@ public partial class Character : CharacterBody2D
     // Verifica o estado de movimentação.
     public void HandleMoviment()
     {
-        if (_canMove())
+        if (CanMove())
         {
             if (Velocity.Length() <= 0)
-                _state = EnumState.IDLE;
+                State = EnumState.IDLE;
             else
-                _state = EnumState.WALK;
+                State = EnumState.WALK;
         }
     }
 
     // Captura os inputs do jogador.
-    public void HandleInput()
+    public virtual void HandleInput()
     {
-        var direction = Input.GetVector(
-            "ui_left",
-            "ui_right",
-            "ui_up",
-            "ui_down"
-        ).Normalized();
-
-        if (Input.IsActionJustPressed("attack") && _canAttack())
-            _state = EnumState.ATTACK;
-        
-        if(_canJump() && Input.IsActionJustPressed("jump"))
-            _state = EnumState.TAKEOFF;
-
-        if(_canJumpKick() && Input.IsActionJustPressed("attack"))
-            _state = EnumState.JUMPKICK;
-        
-        if (_canMove())
-            Velocity = direction * Speed;
     }
 
     // Controla as animações.
     public void HandleAnimations()
     {
-        if(_animationPlayer.HasAnimation(_animMap[_state]))
-            _animationPlayer.Play(_animMap[_state]);
+        if(_animationPlayer.HasAnimation(_animMap[State]))
+            _animationPlayer.Play(_animMap[State]);
     }
 
     public void HandleAirTIme(double delta)
     {
-        if (_state == EnumState.JUMP || _state == EnumState.JUMPKICK) 
+        if (State == EnumState.JUMP || State == EnumState.JUMPKICK) 
         {
             _height += _heightSpeed * (float)delta;
             if (_height < 0)
             {
                 _height = 0;
-                _state = EnumState.LAND;
+                State = EnumState.LAND;
             }
             else 
                 _heightSpeed-= GRAVITY*(float)delta;
@@ -141,33 +130,33 @@ public partial class Character : CharacterBody2D
     }
 
     // Verifica se pode movimentar.
-    private bool _canMove() =>
-        _state == EnumState.WALK ||
-        _state == EnumState.IDLE;
+    public bool CanMove() =>
+        State == EnumState.WALK ||
+        State == EnumState.IDLE;
 
     // Verifica se pode atacar.
-    private bool _canAttack() =>
-        _state == EnumState.IDLE ||
-        _state == EnumState.WALK;
+    public bool CanAttack() =>
+        State == EnumState.IDLE ||
+        State == EnumState.WALK;
    
-    private bool _canJump() =>
-        _state == EnumState.IDLE ||
-        _state == EnumState.WALK;
+    public bool CanJump() =>
+        State == EnumState.IDLE ||
+        State == EnumState.WALK;
 
-    private bool _canJumpKick() => _state == EnumState.JUMP;
+    public bool CanJumpKick() => State == EnumState.JUMP;
     
     // Retorna para IDLE após terminar uma ação.
-    public void OnCompletedAction()=>  _state = EnumState.IDLE;
+    public void OnCompletedAction()=>  State = EnumState.IDLE;
 
     public void OnTakeOffActionCompleted()
     {
         _heightSpeed = JumpIntensity;
         
-        _state = EnumState.JUMP;
+        State = EnumState.JUMP;
         
     }
 
-    public void OnLandActionCompleted() =>  _state = EnumState.IDLE;
+    public void OnLandActionCompleted() =>  State = EnumState.IDLE;
     
     // Emite o dano e a direção do ataque.
     public void OnDamageEmitterAreaEntered(DamageReceiver damageEmitter)
