@@ -27,4 +27,7 @@ root_node = NodePath("../CollisionShape2D")
 
 [node name="DamageReceiver" parent="." unique_id=57387111 instance=ExtResource("4_62ujl")]
 
+[connection signal="DamageRecivedEmmiter" from="DamageReceiver" to="." method="OnReceiverDamage"]
+
 [editable path="DamageEmitter"]
+[editable path="DamageReceiver"]

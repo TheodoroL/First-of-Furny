@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using FIrstofFurny.scripts;
 using Godot;
@@ -17,10 +18,14 @@ public partial class Character : CharacterBody2D
     
     [Export]
     public float JumpIntensity { get; set; }
+    
+    [Export]
+    public float KnockBackIntensity { get; set; }
 
     private float _height = 0;
     private float _heightSpeed = 0;
     private EnumState _state = EnumState.IDLE;
+    private int _currentHealth = 0;
 
     protected EnumState State
     {
@@ -38,12 +43,13 @@ public partial class Character : CharacterBody2D
         [EnumState.JUMPKICK] = "jumpkick",
         [EnumState.TAKEOFF] =  "takeoff",
         [EnumState.LAND]    = "land",
+        [EnumState.HURT] = "hurt",
     };
 
     private AnimationPlayer _animationPlayer;
     private Sprite2D _characterSprite;
     private Area2D _damageEmitter;
-
+    private Area2D _damageReceiver;
     // Guarda a direção para a qual o personagem está olhando.
     private Vector2 _facingDirection = Vector2.Right;
 
@@ -52,6 +58,8 @@ public partial class Character : CharacterBody2D
         _animationPlayer = GetNode<AnimationPlayer>("AnimationPlayer");
         _characterSprite = GetNode<Sprite2D>("CharacterSprite");
         _damageEmitter = GetNode<Area2D>("DamageEmitter");
+        _damageReceiver = GetNode<Area2D>("DamageReceiver");
+        _currentHealth = Health;
     }
 
     public override void _Process(double delta)
@@ -157,6 +165,20 @@ public partial class Character : CharacterBody2D
     }
 
     public void OnLandActionCompleted() =>  State = EnumState.IDLE;
+    
+    public void OnReceiverDamage(int damage, Vector2 direction)
+    {
+        _currentHealth = Math.Clamp(_currentHealth - Damage, 0, Health);
+
+        if (_currentHealth <= 0)
+            QueueFree();
+
+        else
+        {
+            State = EnumState.HURT;
+            Velocity = direction * KnockBackIntensity;
+        }
+    }
     
     // Emite o dano e a direção do ataque.
     public void OnDamageEmitterAreaEntered(DamageReceiver damageEmitter)

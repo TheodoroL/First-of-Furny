@@ -9,6 +9,6 @@ public enum EnumState
     JUMP,
     JUMPKICK,
     LAND,
-    
+    HURT,
     DESTROY,
 }

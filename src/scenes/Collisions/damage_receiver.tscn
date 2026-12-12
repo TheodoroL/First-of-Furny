@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://b50k05nw6rdt4"]
 
+[ext_resource type="Script" uid="uid://lxf1bowv8g85" path="res://src/scripts/DamageReceiver.cs" id="1_cnino"]
+
 [node name="DamageReceiver" type="Area2D" unique_id=57387111]
 monitoring = false
+script = ExtResource("1_cnino")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=19802366]
 debug_color = Color(0.29411766, 0.627451, 0.15686275, 0.41960785)
