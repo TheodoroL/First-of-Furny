@@ -26,7 +26,7 @@ public partial class Barrel : StaticBody2D
         HandleDirTime((float)delta);
     }
 
-    public void DamageReceiverDamageRecived(int damage, Vector2 direction)
+    public void DamageReceiverDamageRecived(int damage, Vector2 direction, EnumHItType hitType)
     {
         if (_state == EnumState.IDLE)
         {

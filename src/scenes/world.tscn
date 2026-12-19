@@ -37,15 +37,23 @@ y_sort_enabled = true
 position = Vector2(-1, 1)
 
 [node name="Player" parent="ActorsContainer" unique_id=2090944644 instance=ExtResource("2_p8qt8")]
-position = Vector2(21, 41)
+position = Vector2(41, 41)
 
 [node name="Barriel" parent="ActorsContainer" unique_id=1180475248 instance=ExtResource("4_dq5wt")]
-position = Vector2(76, 45)
+position = Vector2(87, 42)
 
 [node name="BasicEnemy" parent="ActorsContainer" unique_id=579013321 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
-position = Vector2(72, 61)
+position = Vector2(55, 62)
 Player = NodePath("../Player")
 
 [node name="BasicEnemy2" parent="ActorsContainer" unique_id=1578454649 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
 position = Vector2(16, 61)
+Player = NodePath("../Player")
+
+[node name="BasicEnemy4" parent="ActorsContainer" unique_id=531385464 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
+position = Vector2(10, 38)
+Player = NodePath("../Player")
+
+[node name="BasicEnemy3" parent="ActorsContainer" unique_id=856326238 node_paths=PackedStringArray("Player") instance=ExtResource("5_1l6e7")]
+position = Vector2(64, 40)
 Player = NodePath("../Player")

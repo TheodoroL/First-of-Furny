@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cytlytbi85hu4" path="res://src/scenes/Characters/character.tscn" id="1_ai21x"]
 [ext_resource type="Texture2D" uid="uid://81yp3shn5p2h" path="res://src/assets/art/characters/player.png" id="2_wryrm"]
 [ext_resource type="Script" uid="uid://4tt8w6g80440" path="res://src/scripts/Player.cs" id="2_y7cno"]
+[ext_resource type="PackedScene" uid="uid://dvscto86co767" path="res://src/scenes/Characters/enemy_slot.tscn" id="4_wme8x"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_wryrm"]
 radius = 1.9999999
@@ -288,6 +289,20 @@ collision_mask = 0
 [node name="CollisionShape2D" parent="DamageReceiver" index="0" unique_id=19802366]
 position = Vector2(1, -19)
 shape = SubResource("RectangleShape2D_62ujl")
+
+[node name="EnemySlots" type="Node2D" parent="." index="6" unique_id=1861313874]
+
+[node name="EnemySlot" parent="EnemySlots" index="0" unique_id=138924243 instance=ExtResource("4_wme8x")]
+position = Vector2(21, 3)
+
+[node name="EnemySlot2" parent="EnemySlots" index="1" unique_id=461340375 instance=ExtResource("4_wme8x")]
+position = Vector2(21, -6)
+
+[node name="EnemySlot3" parent="EnemySlots" index="2" unique_id=596439467 instance=ExtResource("4_wme8x")]
+position = Vector2(-16, 1)
+
+[node name="EnemySlot4" parent="EnemySlots" index="3" unique_id=49552129 instance=ExtResource("4_wme8x")]
+position = Vector2(-16, -8)
 
 [connection signal="area_entered" from="DamageEmitter" to="." method="OnDamageEmitterAreaEntered"]
 

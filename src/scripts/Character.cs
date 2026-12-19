@@ -21,11 +21,20 @@ public partial class Character : CharacterBody2D
     
     [Export]
     public float KnockBackIntensity { get; set; }
+    
+    [Export]
+    public float HeightSpeed { get; set; }
+    
+    [Export]
+    public float DurationGrounded  { get; set; }
 
     private float _height = 0;
     private float _heightSpeed = 0;
     private EnumState _state = EnumState.IDLE;
     private int _currentHealth = 0;
+    private float _timeSinceGrounded = Time.GetTicksMsec();
+    
+    public int CurrentHealth =>  _currentHealth;
 
     protected EnumState State
     {
@@ -44,6 +53,8 @@ public partial class Character : CharacterBody2D
         [EnumState.TAKEOFF] =  "takeoff",
         [EnumState.LAND]    = "land",
         [EnumState.HURT] = "hurt",
+        [EnumState.FALL] = "fall",
+        [EnumState.GROUNDED] = "grounded"
     };
 
     private AnimationPlayer _animationPlayer;
@@ -52,28 +63,29 @@ public partial class Character : CharacterBody2D
     private Area2D _damageReceiver;
     // Guarda a direção para a qual o personagem está olhando.
     private Vector2 _facingDirection = Vector2.Right;
-
+    private CollisionShape2D _collisionShape2D;
+    
+    
     public override void _Ready()
     {
         _animationPlayer = GetNode<AnimationPlayer>("AnimationPlayer");
         _characterSprite = GetNode<Sprite2D>("CharacterSprite");
         _damageEmitter = GetNode<Area2D>("DamageEmitter");
         _damageReceiver = GetNode<Area2D>("DamageReceiver");
+        _collisionShape2D = GetNode<CollisionShape2D>("CollisionShape2D");
         _currentHealth = Health;
-    }
-
-    public override void _Process(double delta)
-    {
-        HandleInput();
-        HandleMoviment();
-        HandleAirTIme(delta);
-        HandleAnimations();
-        _characterSprite.Position = Vector2.Up * _height;
-        FlipSprites();
     }
 
     public override void _PhysicsProcess(double delta)
     {
+        HandleInput();
+        HandleMoviment();
+        HandleAirTIme(delta);
+        HandleGrounded();
+        HandleAnimations();
+        _characterSprite.Position = Vector2.Up * _height;
+        _collisionShape2D.Disabled = State  == EnumState.GROUNDED;
+        FlipSprites();
         MoveAndSlide();
     }
 
@@ -94,6 +106,12 @@ public partial class Character : CharacterBody2D
     {
     }
 
+    public void HandleGrounded()
+    {
+        if (State == EnumState.GROUNDED && (Time.GetTicksMsec() - _timeSinceGrounded) > DurationGrounded)
+            State = EnumState.LAND;
+    }
+
     // Controla as animações.
     public void HandleAnimations()
     {
@@ -103,13 +121,20 @@ public partial class Character : CharacterBody2D
 
     public void HandleAirTIme(double delta)
     {
-        if (State == EnumState.JUMP || State == EnumState.JUMPKICK) 
+        if (State == EnumState.JUMP || State == EnumState.JUMPKICK || State == EnumState.FALL) 
         {
             _height += _heightSpeed * (float)delta;
             if (_height < 0)
             {
                 _height = 0;
-                State = EnumState.LAND;
+                if (State == EnumState.FALL)
+                {
+                    State = EnumState.GROUNDED;
+                    _timeSinceGrounded = Time.GetTicksMsec();
+                }
+                
+                else State = EnumState.LAND;
+                Velocity =  Vector2.Zero;
             }
             else 
                 _heightSpeed-= GRAVITY*(float)delta;
@@ -166,27 +191,35 @@ public partial class Character : CharacterBody2D
 
     public void OnLandActionCompleted() =>  State = EnumState.IDLE;
     
-    public void OnReceiverDamage(int damage, Vector2 direction)
+    public virtual void OnReceiverDamage(int damage, Vector2 direction, EnumHItType hitType)
     {
         _currentHealth = Math.Clamp(_currentHealth - Damage, 0, Health);
 
-        if (_currentHealth <= 0)
-            QueueFree();
+        if (_currentHealth == 0 || hitType.Equals(EnumHItType.KNOCKDOWN))
+        {
+            State = EnumState.FALL;
+            HeightSpeed = KnockBackIntensity;
+        }
 
         else
-        {
             State = EnumState.HURT;
-            Velocity = direction * KnockBackIntensity;
-        }
+        
+        Velocity = direction * KnockBackIntensity;
     }
     
     // Emite o dano e a direção do ataque.
     public void OnDamageEmitterAreaEntered(DamageReceiver damageEmitter)
     {
+        var hitType = EnumHItType.NORMAL;
+
+        if (State == EnumState.JUMPKICK)
+            hitType = EnumHItType.KNOCKDOWN;
+        
         damageEmitter.EmitSignal(
             DamageReceiver.SignalName.DamageRecivedEmmiter,
             Damage,
-            _facingDirection
+            _facingDirection,
+            (int)hitType
         );
     }
 }
